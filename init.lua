@@ -3,6 +3,7 @@ vim.g.mapleader = " "
 local set = vim.opt
 local key = vim.keymap
 
+-- options
 set.number = true
 set.relativenumber = true
 set.tabstop = 4
@@ -20,32 +21,29 @@ set.winborder = "rounded"
 set.autoread = true
 set.autowrite = false
 
-key.set("n", "<space>r", "<cmd>source %<CR>")
-key.set("n", "<leader>R", "<cmd>restart<CR>")
+set.completeopt:append({ "menuone", "noselect", "popup" })
 
+-- plugins
 vim.pack.add({
     { src = "https://github.com/neovim/nvim-lspconfig" },
     { src = "https://github.com/nvim-tree/nvim-web-devicons" },
     { src = "https://github.com/nvim-mini/mini.pick" },
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
     { src = "https://github.com/mason-org/mason.nvim" },
-    { src = "https://github.com/Saghen/blink.cmp" },
-    { src = "https://github.com/rafamadriz/friendly-snippets" },
     { src = "https://github.com/christoomey/vim-tmux-navigator" },
 })
 
+-- appearance
 for _, g in ipairs({ "Normal", "NormalNC", "NormalFloat", "SignColumn", "EndOfBuffer" }) do
     vim.api.nvim_set_hl(0, g, { bg = "none" })
 end
 
--- autocompletion
-require("blink.cmp").setup({
-    keymap = { preset = 'default' },
-    appearance = {
-        use_nvim_cmp_as_default = true,
-        nerd_font_variant = 'mono'
+-- notification: built-in ui2 (experimental) replaces the message area/cmdline
+require("vim._core.ui2").enable({
+    msg = {
+        -- ephemeral floating window for messages and progress, like fidget
+        targets = { default = "msg" },
     },
-    signature = { enabled = true }
 })
 
 -- highlighting (parsers + queries live in ~/.local/share/nvim/site/{parser,queries})
@@ -56,12 +54,43 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- notification: built-in ui2 (experimental) replaces the message area/cmdline
-require("vim._core.ui2").enable({
-    msg = {
-        -- ephemeral floating window for messages and progress, like fidget
-        targets = { default = "msg" },
-    },
+-- highlight when yanking
+vim.api.nvim_create_autocmd("TextYankPost", {
+    desc = "Highlight when yanking (copying) text",
+    group = vim.api.nvim_create_augroup("my.highlight-yank", { clear = true }),
+    callback = function()
+        vim.hl.hl_op()
+    end,
+})
+
+-- lsp
+vim.lsp.config("lua_ls", {
+    settings = {
+        Lua = {
+            workspace = {
+                library = vim.api.nvim_get_runtime_file("", true),
+            }
+        }
+    }
+})
+
+require("mason").setup()
+vim.lsp.enable({ "lua_ls", "pyright", "clangd", "ts_ls" })
+
+-- completion: built-in LSP completion, triggered on every keypress
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("my.lsp", { clear = true }),
+    callback = function(args)
+        local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+        if client:supports_method("textDocument/completion") then
+            local chars = {}
+            for i = 32, 126 do
+                table.insert(chars, string.char(i))
+            end
+            client.server_capabilities.completionProvider.triggerCharacters = chars
+            vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+        end
+    end,
 })
 
 -- show LSP progress (e.g. lua_ls indexing) as native progress messages
@@ -80,71 +109,15 @@ vim.api.nvim_create_autocmd("LspProgress", {
     end,
 })
 
--- lsp
-vim.lsp.config("lua_ls", {
-    settings = {
-        Lua = {
-            workspace = {
-                library = vim.api.nvim_get_runtime_file("", true),
-            }
-        }
-    }
-})
-
-require("mason").setup()
-vim.lsp.enable({ "lua_ls", "pyright", "clangd", "ts_ls" })
-
-vim.api.nvim_create_autocmd('LspAttach', {
-    group = vim.api.nvim_create_augroup('my.lsp', {}),
-    callback = function(args)
-        local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-        if client:supports_method('textDocument/completion') then
-            -- Optional: trigger autocompletion on EVERY keypress. May be slow!
-            local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
-            client.server_capabilities.completionProvider.triggerCharacters = chars
-            vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
-        end
-    end,
-})
-vim.cmd [[set completeopt+=menuone,noselect,popup]]
-
-
-key.set("n", "K", vim.lsp.buf.hover)
-key.set("n", "<leader>gd", vim.lsp.buf.definition)
-key.set("n", "<leader>gr", vim.lsp.buf.references)
-key.set("n", "<leader>ca", vim.lsp.buf.code_action)
-key.set("n", "<leader>cr", vim.lsp.buf.rename)
-key.set("n", "<leader>cf", vim.lsp.buf.format)
-key.set("n", "<leader>dn", function()
-    vim.diagnostic.jump({ count = 1, float = true })
-end)
-key.set("n", "<leader>dp", function()
-    vim.diagnostic.jump({ count = -1, float = true })
-end)
-key.set("n", "<leader>df", vim.diagnostic.open_float)
-key.set("n", "<leader>dl", vim.diagnostic.setloclist)
-
--- general
-key.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
-key.set({ "n", "v" }, "<leader>y", '"+y<CR>')
-key.set("n", "<leader>yy", '"+yy<CR>')
-key.set({ "n", "v" }, "<leader>d", '"+d<CR>')
-key.set("n", "<leader>dd", '"+dd<CR>')
-key.set("n", "<leader>up", "<cmd>lua vim.pack.update()<CR>")
-
-
-key.set("n", "<leader>bh", "<C-w>h", { desc = "Move to left window" })
-key.set("n", "<leader>bj", "<C-w>j", { desc = "Move to below window" })
-key.set("n", "<leader>bk", "<C-w>k", { desc = "Move to above window" })
-key.set("n", "<leader>bl", "<C-w>l", { desc = "Move to right window" })
-
--- highlight when yanking
-vim.api.nvim_create_autocmd("TextYankPost", {
-    desc = "Highlight when yanking (copying) text",
-    group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
-    callback = function()
-        vim.hl.hl_op()
-    end,
+-- git
+require("gitsigns").setup({
+    signs = {
+        add = { text = "+" },
+        change = { text = "~" },
+        delete = { text = "_" },
+        topdelete = { text = "‾" },
+        changedelete = { text = "~" },
+    },
 })
 
 -- picker
@@ -157,6 +130,20 @@ pick.setup({
         end,
     },
 })
+
+-- keymaps: general
+key.set("n", "<leader>r", "<cmd>source %<CR>")
+key.set("n", "<leader>R", "<cmd>restart<CR>")
+key.set("n", "<leader>up", "<cmd>lua vim.pack.update()<CR>")
+key.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+
+-- keymaps: system clipboard
+key.set({ "n", "v" }, "<leader>y", '"+y')
+key.set("n", "<leader>yy", '"+yy')
+key.set({ "n", "v" }, "<leader>x", '"+d')
+key.set("n", "<leader>xx", '"+dd')
+
+-- keymaps: files and buffers
 key.set("n", "<leader>f", function()
     pick.builtin.cli({ command = { "rg", "--files", "--hidden", "-g", "!.git" } }, {
         source = {
@@ -166,10 +153,11 @@ key.set("n", "<leader>f", function()
             end,
         },
     })
-end)
-key.set("n", "<leader>g", pick.builtin.grep_live)
-key.set("n", "<leader>gh", pick.builtin.help)
+end, { desc = "Find files" })
+key.set("n", "<leader>sg", pick.builtin.grep_live, { desc = "Live grep" })
+key.set("n", "<leader>sh", pick.builtin.help, { desc = "Search help" })
 key.set("n", "<leader>bb", pick.builtin.buffers, { desc = "List buffers" })
+key.set("n", "<leader>e", "<cmd>Explore<CR>")
 
 -- close every saved file buffer except the current one, keeping unsaved ones open
 key.set("n", "<leader>bd", function()
@@ -185,17 +173,24 @@ key.set("n", "<leader>bd", function()
     vim.notify(("Closed %d saved buffer(s)"):format(closed))
 end, { desc = "Close saved buffers" })
 
--- file explorer
-key.set("n", "<leader>e", ":Explore<CR>")
+-- keymaps: windows
+key.set("n", "<leader>bh", "<C-w>h", { desc = "Move to left window" })
+key.set("n", "<leader>bj", "<C-w>j", { desc = "Move to below window" })
+key.set("n", "<leader>bk", "<C-w>k", { desc = "Move to above window" })
+key.set("n", "<leader>bl", "<C-w>l", { desc = "Move to right window" })
 
--- git
-require("gitsigns").setup({
-    signs = {
-        add = { text = "+" },
-        change = { text = "~" },
-        delete = { text = "_" },
-        topdelete = { text = "‾" },
-        changedelete = { text = "~" },
-    },
-})
-
+-- keymaps: lsp and diagnostics
+key.set("n", "K", vim.lsp.buf.hover)
+key.set("n", "<leader>gd", vim.lsp.buf.definition)
+key.set("n", "<leader>gr", vim.lsp.buf.references)
+key.set("n", "<leader>ca", vim.lsp.buf.code_action)
+key.set("n", "<leader>cr", vim.lsp.buf.rename)
+key.set("n", "<leader>cf", vim.lsp.buf.format)
+key.set("n", "<leader>dn", function()
+    vim.diagnostic.jump({ count = 1, float = true })
+end)
+key.set("n", "<leader>dp", function()
+    vim.diagnostic.jump({ count = -1, float = true })
+end)
+key.set("n", "<leader>df", vim.diagnostic.open_float)
+key.set("n", "<leader>dl", vim.diagnostic.setloclist)

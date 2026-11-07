@@ -20,11 +20,10 @@ plugins to a minimum.
 | Tool | Needed for |
 | --- | --- |
 | `git` | `vim.pack` cloning and updating plugins; gitsigns |
-| `rg` ([ripgrep](https://github.com/BurntSushi/ripgrep)) | `<leader>f` file search and `<leader>g` live grep |
+| `rg` ([ripgrep](https://github.com/BurntSushi/ripgrep)) | `<leader>f` file search and `<leader>sg` live grep |
 | `node` + `npm` | Mason installing `pyright` and `typescript-language-server` |
-| `curl` or `wget` | Mason downloading `lua-language-server` and `clangd`; blink.cmp downloading its prebuilt fuzzy matcher |
+| `curl` or `wget` | Mason downloading `lua-language-server` and `clangd` |
 | `unzip`, `tar`, `gzip` | Mason extracting downloaded servers |
-| `cargo` (optional) | Building blink.cmp's Rust fuzzy matcher if no prebuilt binary is available |
 | `tmux` (optional) | vim-tmux-navigator pane switching |
 
 On macOS with Homebrew:
@@ -67,8 +66,6 @@ installed with `:Mason`.
 | --- | --- |
 | [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) | Server configs for `vim.lsp.enable` |
 | [mason.nvim](https://github.com/mason-org/mason.nvim) | Installs language servers |
-| [blink.cmp](https://github.com/Saghen/blink.cmp) | Completion, with signature help |
-| [friendly-snippets](https://github.com/rafamadriz/friendly-snippets) | Snippet collection for blink.cmp |
 | [mini.pick](https://github.com/nvim-mini/mini.pick) | Fuzzy picker for files, grep, help and buffers |
 | [nvim-web-devicons](https://github.com/nvim-tree/nvim-web-devicons) | File icons in the picker |
 | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim) | Git change signs in the sign column |
@@ -84,8 +81,9 @@ installed with `:Mason`.
 - **Highlighting:** a `FileType` autocmd calls `vim.treesitter.start` for
   any filetype that has a parser installed.
 - **LSP:** `lua_ls`, `pyright`, `clangd` and `ts_ls` are enabled.
-  `lua_ls` knows the Neovim runtime. Built-in LSP completion triggers on
-  every keypress.
+  `lua_ls` knows the Neovim runtime.
+- **Completion:** built-in `vim.lsp.completion`, no plugin. It triggers
+  on every keypress, and LSP snippets expand through `vim.snippet`.
 - **Messages:** the built-in `ui2` shows messages in a floating window
   instead of the command line, and LSP progress (such as `lua_ls`
   indexing) appears there too.
@@ -106,15 +104,15 @@ The leader key is `<Space>`.
 | `<leader>up` | Update plugins (`vim.pack.update()`) |
 | `<Esc>` | Clear search highlight |
 | `<leader>y` / `<leader>yy` | Yank selection / line to the system clipboard |
-| `<leader>d` / `<leader>dd` | Delete selection / line to the system clipboard |
+| `<leader>x` / `<leader>xx` | Delete selection / line to the system clipboard |
 
 ### Files and buffers
 
 | Key | Action |
 | --- | --- |
 | `<leader>f` | Find files |
-| `<leader>g` | Live grep |
-| `<leader>gh` | Search help |
+| `<leader>sg` | Live grep |
+| `<leader>sh` | Search help |
 | `<leader>bb` | List buffers |
 | `<leader>bd` | Close all saved buffers except the current one |
 | `<leader>e` | Open netrw (`:Explore`) |
@@ -141,5 +139,6 @@ The leader key is `<Space>`.
 | `<leader>df` | Show diagnostic in a float |
 | `<leader>dl` | Send diagnostics to the location list |
 
-Completion uses blink.cmp's `default` preset: `<C-space>` opens the menu,
-`<C-y>` accepts, `<C-n>` / `<C-p>` select, and `<C-e>` closes.
+Completion uses Neovim's built-in insert-mode keys: `<C-n>` / `<C-p>`
+select, `<C-y>` accepts, `<C-e>` closes, `<C-s>` shows signature help,
+and `<Tab>` / `<S-Tab>` jump between snippet placeholders.
