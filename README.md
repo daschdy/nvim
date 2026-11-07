@@ -22,7 +22,7 @@ plugins to a minimum.
 | `git` | `vim.pack` cloning and updating plugins; gitsigns |
 | `rg` ([ripgrep](https://github.com/BurntSushi/ripgrep)) | `<leader>f` file search and `<leader>sg` live grep |
 | `node` + `npm` | Mason installing `pyright` and `typescript-language-server` |
-| `curl` or `wget` | Mason downloading `lua-language-server` and `clangd` |
+| `curl` or `wget` | Mason downloading `lua-language-server`, `ruff` and `clangd` |
 | `unzip`, `tar`, `gzip` | Mason extracting downloaded servers |
 
 On macOS with Homebrew:
@@ -42,11 +42,12 @@ Install these from `:Mason`:
 | --- | --- | --- |
 | `lua_ls` | `lua-language-server` | Lua |
 | `pyright` | `pyright` | Python |
+| `ruff` | `ruff` | Python formatting and linting |
 | `clangd` | `clangd` | C, C++ |
 | `ts_ls` | `typescript-language-server` | JavaScript, TypeScript |
 
 Or install them all in one go: `:MasonInstall lua-language-server pyright
-clangd typescript-language-server`.
+ruff clangd typescript-language-server`.
 
 ## Installation
 
@@ -66,7 +67,8 @@ installed with `:Mason`.
 | [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) | Server configs for `vim.lsp.enable` |
 | [mason.nvim](https://github.com/mason-org/mason.nvim) | Installs language servers |
 | [mini.pick](https://github.com/nvim-mini/mini.pick) | Fuzzy picker for files, grep, help and buffers |
-| [nvim-web-devicons](https://github.com/nvim-tree/nvim-web-devicons) | File icons in the picker |
+| [mini.extra](https://github.com/nvim-mini/mini.extra) | Extra pickers: LSP, diagnostics, recent files, keymaps |
+| [mini.icons](https://github.com/nvim-mini/mini.icons) | File icons in the picker |
 | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim) | Git change signs in the sign column |
 
 ## What's configured
@@ -79,7 +81,8 @@ installed with `:Mason`.
   column highlights, so the terminal background shows through.
 - **Highlighting:** a `FileType` autocmd calls `vim.treesitter.start` for
   any filetype that has a parser installed.
-- **LSP:** `lua_ls`, `pyright`, `clangd` and `ts_ls` are enabled.
+- **LSP:** `lua_ls`, `pyright`, `ruff`, `clangd` and `ts_ls` are enabled.
+  `ruff` formats and lints Python; `pyright` handles hover and types.
   `lua_ls` knows the Neovim runtime (`$VIMRUNTIME` only, so indexing
   stays fast). Diagnostics show inline as virtual text.
 - **Completion:** built-in `vim.lsp.completion`, no plugin. It triggers
@@ -114,6 +117,10 @@ The leader key is `<Space>`.
 | `<leader>f` | Find files |
 | `<leader>sg` | Live grep |
 | `<leader>sh` | Search help |
+| `<leader>so` | Recent files |
+| `<leader>sd` | Diagnostics |
+| `<leader>ss` | Document symbols |
+| `<leader>sk` | Keymaps |
 | `<leader>bb` | List buffers |
 | `<leader>bd` | Close all saved buffers except the current one |
 | `<leader>e` | Open netrw (`:Explore`) |
@@ -130,7 +137,7 @@ The leader key is `<Space>`.
 | --- | --- |
 | `K` | Hover documentation |
 | `<leader>gd` | Go to definition |
-| `<leader>gr` | List references |
+| `<leader>gr` | References in the picker |
 | `<leader>ca` | Code action |
 | `<leader>cr` | Rename symbol |
 | `<leader>cf` | Format buffer |

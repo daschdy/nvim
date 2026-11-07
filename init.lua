@@ -34,8 +34,9 @@ set.completeopt:append({ "menuone", "noselect", "popup" })
 -- plugins
 vim.pack.add({
     { src = "https://github.com/neovim/nvim-lspconfig" },
-    { src = "https://github.com/nvim-tree/nvim-web-devicons" },
+    { src = "https://github.com/nvim-mini/mini.icons" },
     { src = "https://github.com/nvim-mini/mini.pick" },
+    { src = "https://github.com/nvim-mini/mini.extra" },
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
     { src = "https://github.com/mason-org/mason.nvim" },
 })
@@ -87,13 +88,17 @@ require("mason").setup()
 
 vim.diagnostic.config({ virtual_text = true })
 
-vim.lsp.enable({ "lua_ls", "pyright", "clangd", "ts_ls" })
+vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "ts_ls" })
 
 -- completion: built-in LSP completion, triggered on every keypress
 vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("my.lsp", { clear = true }),
     callback = function(args)
         local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+        if client.name == "ruff" then
+            -- pyright provides hover for Python; avoid a second hover result
+            client.server_capabilities.hoverProvider = false
+        end
         if client:supports_method("textDocument/completion") then
             local chars = {}
             for i = 32, 126 do
@@ -133,6 +138,7 @@ require("gitsigns").setup({
 })
 
 -- picker
+require("mini.icons").setup()
 local pick = require("mini.pick")
 pick.setup({
     window = {
@@ -144,6 +150,8 @@ pick.setup({
 })
 -- use the picker for vim.ui.select prompts (e.g. code actions)
 vim.ui.select = pick.ui_select
+local extra = require("mini.extra")
+extra.setup()
 
 -- keymaps: general
 key.set("n", "<leader>r", "<cmd>source %<CR>")
@@ -170,6 +178,12 @@ key.set("n", "<leader>f", function()
 end, { desc = "Find files" })
 key.set("n", "<leader>sg", pick.builtin.grep_live, { desc = "Live grep" })
 key.set("n", "<leader>sh", pick.builtin.help, { desc = "Search help" })
+key.set("n", "<leader>so", extra.pickers.oldfiles, { desc = "Recent files" })
+key.set("n", "<leader>sd", extra.pickers.diagnostic, { desc = "Diagnostics" })
+key.set("n", "<leader>ss", function()
+    extra.pickers.lsp({ scope = "document_symbol" })
+end, { desc = "Document symbols" })
+key.set("n", "<leader>sk", extra.pickers.keymaps, { desc = "Keymaps" })
 key.set("n", "<leader>bb", pick.builtin.buffers, { desc = "List buffers" })
 key.set("n", "<leader>e", "<cmd>Explore<CR>")
 
@@ -196,7 +210,9 @@ key.set("n", "<leader>bl", "<C-w>l", { desc = "Move to right window" })
 -- keymaps: lsp and diagnostics
 key.set("n", "K", vim.lsp.buf.hover)
 key.set("n", "<leader>gd", vim.lsp.buf.definition)
-key.set("n", "<leader>gr", vim.lsp.buf.references)
+key.set("n", "<leader>gr", function()
+    extra.pickers.lsp({ scope = "references" })
+end, { desc = "References" })
 key.set("n", "<leader>ca", vim.lsp.buf.code_action)
 key.set("n", "<leader>cr", vim.lsp.buf.rename)
 key.set("n", "<leader>cf", vim.lsp.buf.format)
