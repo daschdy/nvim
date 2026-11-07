@@ -12,6 +12,7 @@ set.expandtab = true
 
 set.incsearch = true
 set.ignorecase = true
+set.smartcase = true
 
 set.termguicolors = true
 set.wrap = false
@@ -20,6 +21,13 @@ set.winborder = "rounded"
 
 set.autoread = true
 set.autowrite = false
+
+set.signcolumn = "yes"
+set.undofile = true
+set.updatetime = 250
+set.scrolloff = 8
+set.splitright = true
+set.splitbelow = true
 
 set.completeopt:append({ "menuone", "noselect", "popup" })
 
@@ -67,14 +75,19 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 vim.lsp.config("lua_ls", {
     settings = {
         Lua = {
+            runtime = { version = "LuaJIT" },
             workspace = {
-                library = vim.api.nvim_get_runtime_file("", true),
-            }
-        }
+                checkThirdParty = false,
+                library = { vim.env.VIMRUNTIME },
+            },
+        },
     }
 })
 
 require("mason").setup()
+
+vim.diagnostic.config({ virtual_text = true })
+
 vim.lsp.enable({ "lua_ls", "pyright", "clangd", "ts_ls" })
 
 -- completion: built-in LSP completion, triggered on every keypress
@@ -130,6 +143,8 @@ pick.setup({
         end,
     },
 })
+-- use the picker for vim.ui.select prompts (e.g. code actions)
+vim.ui.select = pick.ui_select
 
 -- keymaps: general
 key.set("n", "<leader>r", "<cmd>source %<CR>")

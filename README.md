@@ -74,14 +74,16 @@ installed with `:Mason`.
 ## What's configured
 
 - **Editing:** 4-space indentation with spaces, relative line numbers,
-  no wrapping, cursorline, case-insensitive search, rounded window
-  borders.
+  no wrapping, cursorline, smart-case search, persistent undo, an
+  always-visible sign column, 8 lines of scroll context, new splits to
+  the right and below, rounded window borders.
 - **Appearance:** transparent backgrounds for normal, float and sign
   column highlights, so the terminal background shows through.
 - **Highlighting:** a `FileType` autocmd calls `vim.treesitter.start` for
   any filetype that has a parser installed.
 - **LSP:** `lua_ls`, `pyright`, `clangd` and `ts_ls` are enabled.
-  `lua_ls` knows the Neovim runtime.
+  `lua_ls` knows the Neovim runtime (`$VIMRUNTIME` only, so indexing
+  stays fast). Diagnostics show inline as virtual text.
 - **Completion:** built-in `vim.lsp.completion`, no plugin. It triggers
   on every keypress, and LSP snippets expand through `vim.snippet`.
 - **Messages:** the built-in `ui2` shows messages in a floating window
@@ -89,6 +91,7 @@ installed with `:Mason`.
   indexing) appears there too.
 - **Picker:** mini.pick opens as a full-width panel along the bottom
   40% of the screen. File search includes hidden files but skips `.git`.
+  It also handles `vim.ui.select` prompts, such as code actions.
 - **Yank highlight:** yanked text flashes briefly.
 
 ## Keymaps
