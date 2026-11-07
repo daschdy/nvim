@@ -24,12 +24,11 @@ plugins to a minimum.
 | `node` + `npm` | Mason installing `pyright` and `typescript-language-server` |
 | `curl` or `wget` | Mason downloading `lua-language-server` and `clangd` |
 | `unzip`, `tar`, `gzip` | Mason extracting downloaded servers |
-| `tmux` (optional) | vim-tmux-navigator pane switching |
 
 On macOS with Homebrew:
 
 ```sh
-brew install bob ripgrep node wget tmux
+brew install bob ripgrep node wget
 ```
 
 `git`, `curl`, `unzip`, `tar` and `gzip` already ship with macOS (`git`
@@ -69,7 +68,6 @@ installed with `:Mason`.
 | [mini.pick](https://github.com/nvim-mini/mini.pick) | Fuzzy picker for files, grep, help and buffers |
 | [nvim-web-devicons](https://github.com/nvim-tree/nvim-web-devicons) | File icons in the picker |
 | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim) | Git change signs in the sign column |
-| [vim-tmux-navigator](https://github.com/christoomey/vim-tmux-navigator) | `<C-h/j/k/l>` moves between Neovim splits and tmux panes |
 
 ## What's configured
 
@@ -125,8 +123,6 @@ The leader key is `<Space>`.
 | Key | Action |
 | --- | --- |
 | `<leader>bh/bj/bk/bl` | Move to the left / below / above / right window |
-| `<C-h/j/k/l>` | Move between windows and tmux panes |
-| `<C-\>` | Go to the previous window or pane |
 
 ### LSP and diagnostics
 
