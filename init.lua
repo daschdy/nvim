@@ -1,35 +1,32 @@
 vim.g.mapleader = " "
 
-local set = vim.opt
-local key = vim.keymap
-
 -- options
-set.number = true
-set.relativenumber = true
-set.tabstop = 4
-set.shiftwidth = 4
-set.expandtab = true
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.tabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.expandtab = true
 
-set.incsearch = true
-set.ignorecase = true
-set.smartcase = true
+vim.opt.incsearch = true
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
 
-set.termguicolors = true
-set.wrap = false
-set.cursorline = true
-set.winborder = "rounded"
+vim.opt.termguicolors = true
+vim.opt.wrap = false
+vim.opt.cursorline = true
+vim.opt.winborder = "rounded"
 
-set.autoread = true
-set.autowrite = false
+vim.opt.autoread = true
+vim.opt.autowrite = false
 
-set.signcolumn = "yes"
-set.undofile = true
-set.updatetime = 250
-set.scrolloff = 8
-set.splitright = true
-set.splitbelow = true
+vim.opt.signcolumn = "yes"
+vim.opt.undofile = true
+vim.opt.updatetime = 250
+vim.opt.scrolloff = 8
+vim.opt.splitright = true
+vim.opt.splitbelow = true
 
-set.completeopt:append({ "menuone", "noselect", "popup" })
+vim.opt.completeopt:append({ "menuone", "noselect", "popup" })
 
 -- plugins
 vim.pack.add({
@@ -42,7 +39,7 @@ vim.pack.add({
 })
 
 -- local plugin in development: Apple Notes as Markdown (:AppleNotes)
-vim.opt.rtp:prepend(vim.fn.expand("~/Developer/apple-notes.nvim"))
+vim.opt.rtp:prepend(vim.fn.expand("~/Developer/my_plugins/apple-notes.nvim"))
 
 -- appearance
 for _, g in ipairs({ "Normal", "NormalNC", "NormalFloat", "SignColumn", "EndOfBuffer" }) do
@@ -157,21 +154,21 @@ local extra = require("mini.extra")
 extra.setup()
 
 -- keymaps: general
-key.set("n", "<leader>r", "<cmd>source %<CR>")
-key.set("n", "<leader>R", "<cmd>restart<CR>")
-key.set("n", "<leader>up", "<cmd>lua vim.pack.update()<CR>")
-key.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+vim.keymap.set("n", "<leader>r", "<cmd>source %<CR>")
+vim.keymap.set("n", "<leader>R", "<cmd>restart<CR>")
+vim.keymap.set("n", "<leader>up", "<cmd>lua vim.pack.update()<CR>")
+vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
 -- keymaps: system clipboard
-key.set({ "n", "v" }, "<leader>y", '"+y')
-key.set("n", "<leader>yy", '"+yy')
-key.set({ "n", "v" }, "<leader>x", '"+d')
-key.set("n", "<leader>xx", '"+dd')
+vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
+vim.keymap.set("n", "<leader>yy", '"+yy')
+vim.keymap.set({ "n", "v" }, "<leader>x", '"+d')
+vim.keymap.set("n", "<leader>xx", '"+dd')
 
 -- keymaps: apple notes (save with :w, force with :w!)
-key.set("n", "<leader>nf", "<cmd>AppleNotes<CR>", { desc = "Find Apple note" })
-key.set("n", "<leader>nn", "<cmd>AppleNotes new<CR>", { desc = "New Apple note" })
-key.set("n", "<leader>nr", function()
+vim.keymap.set("n", "<leader>nf", "<cmd>AppleNotes<CR>", { desc = "Find Apple note" })
+vim.keymap.set("n", "<leader>nn", "<cmd>AppleNotes new<CR>", { desc = "New Apple note" })
+vim.keymap.set("n", "<leader>nr", function()
     -- only in note buffers: :e! elsewhere would silently discard changes to files
     if not vim.b.apple_notes then
         return vim.notify("not an Apple Notes buffer", vim.log.levels.WARN)
@@ -180,7 +177,7 @@ key.set("n", "<leader>nr", function()
 end, { desc = "Reload Apple note" })
 
 -- keymaps: files and buffers
-key.set("n", "<leader>f", function()
+vim.keymap.set("n", "<leader>f", function()
     pick.builtin.cli({ command = { "rg", "--files", "--hidden", "-g", "!.git" } }, {
         source = {
             name = "Files",
@@ -190,20 +187,20 @@ key.set("n", "<leader>f", function()
         },
     })
 end, { desc = "Find files" })
-key.set("n", "<leader>sg", pick.builtin.grep_live, { desc = "Live grep" })
-key.set("n", "<leader>sh", pick.builtin.help, { desc = "Search help" })
-key.set("n", "<leader>so", extra.pickers.oldfiles, { desc = "Recent files" })
-key.set("n", "<leader>sd", extra.pickers.diagnostic, { desc = "Diagnostics" })
-key.set("n", "<leader>ss", function()
+vim.keymap.set("n", "<leader>sg", pick.builtin.grep_live, { desc = "Live grep" })
+vim.keymap.set("n", "<leader>sh", pick.builtin.help, { desc = "Search help" })
+vim.keymap.set("n", "<leader>so", extra.pickers.oldfiles, { desc = "Recent files" })
+vim.keymap.set("n", "<leader>sd", extra.pickers.diagnostic, { desc = "Diagnostics" })
+vim.keymap.set("n", "<leader>ss", function()
     extra.pickers.lsp({ scope = "document_symbol" })
 end, { desc = "Document symbols" })
-key.set("n", "<leader>sk", extra.pickers.keymaps, { desc = "Keymaps" })
-key.set("n", "<leader>bb", pick.builtin.buffers, { desc = "List buffers" })
-key.set("n", "<leader>e", "<cmd>Explore<CR>")
+vim.keymap.set("n", "<leader>sk", extra.pickers.keymaps, { desc = "Keymaps" })
+vim.keymap.set("n", "<leader>bb", pick.builtin.buffers, { desc = "List buffers" })
+vim.keymap.set("n", "<leader>e", "<cmd>Explore<CR>")
 
 -- close every saved file buffer except the current one, keeping unsaved ones open
 -- (acwrite: buffers saved by a plugin instead of to disk, e.g. Apple Notes)
-key.set("n", "<leader>bd", function()
+vim.keymap.set("n", "<leader>bd", function()
     local current = vim.api.nvim_get_current_buf()
     local closed = 0
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
@@ -218,25 +215,26 @@ key.set("n", "<leader>bd", function()
 end, { desc = "Close saved buffers" })
 
 -- keymaps: windows
-key.set("n", "<leader>bh", "<C-w>h", { desc = "Move to left window" })
-key.set("n", "<leader>bj", "<C-w>j", { desc = "Move to below window" })
-key.set("n", "<leader>bk", "<C-w>k", { desc = "Move to above window" })
-key.set("n", "<leader>bl", "<C-w>l", { desc = "Move to right window" })
+vim.keymap.set("n", "<leader>bh", "<C-w>h", { desc = "Move to left window" })
+vim.keymap.set("n", "<leader>bj", "<C-w>j", { desc = "Move to below window" })
+vim.keymap.set("n", "<leader>bk", "<C-w>k", { desc = "Move to above window" })
+vim.keymap.set("n", "<leader>bl", "<C-w>l", { desc = "Move to right window" })
 
 -- keymaps: lsp and diagnostics
-key.set("n", "K", vim.lsp.buf.hover)
-key.set("n", "<leader>gd", vim.lsp.buf.definition)
-key.set("n", "<leader>gr", function()
+vim.keymap.set("n", "K", vim.lsp.buf.hover)
+vim.keymap.set("n", "<leader>gd", vim.lsp.buf.definition)
+vim.keymap.set("n", "<leader>gr", function()
     extra.pickers.lsp({ scope = "references" })
 end, { desc = "References" })
-key.set("n", "<leader>ca", vim.lsp.buf.code_action)
-key.set("n", "<leader>cr", vim.lsp.buf.rename)
-key.set("n", "<leader>cf", vim.lsp.buf.format)
-key.set("n", "<leader>dn", function()
+vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action)
+vim.keymap.set("n", "<leader>cr", vim.lsp.buf.rename)
+vim.keymap.set("n", "<leader>cf", vim.lsp.buf.format)
+vim.keymap.set("n", "<leader>dn", function()
     vim.diagnostic.jump({ count = 1, float = true })
 end)
-key.set("n", "<leader>dp", function()
+vim.keymap.set("n", "<leader>dp", function()
     vim.diagnostic.jump({ count = -1, float = true })
 end)
-key.set("n", "<leader>df", vim.diagnostic.open_float)
-key.set("n", "<leader>dl", vim.diagnostic.setloclist)
+vim.keymap.set("n", "<leader>df", vim.diagnostic.open_float)
+vim.keymap.set("n", "<leader>dl", vim.diagnostic.setloclist)
+
