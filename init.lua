@@ -41,6 +41,9 @@ vim.pack.add({
     { src = "https://github.com/mason-org/mason.nvim" },
 })
 
+-- local plugin in development: Apple Notes as Markdown (:AppleNotes)
+vim.opt.rtp:prepend(vim.fn.expand("~/Developer/apple-notes.nvim"))
+
 -- appearance
 for _, g in ipairs({ "Normal", "NormalNC", "NormalFloat", "SignColumn", "EndOfBuffer" }) do
     vim.api.nvim_set_hl(0, g, { bg = "none" })
@@ -165,6 +168,17 @@ key.set("n", "<leader>yy", '"+yy')
 key.set({ "n", "v" }, "<leader>x", '"+d')
 key.set("n", "<leader>xx", '"+dd')
 
+-- keymaps: apple notes (save with :w, force with :w!)
+key.set("n", "<leader>nf", "<cmd>AppleNotes<CR>", { desc = "Find Apple note" })
+key.set("n", "<leader>nn", "<cmd>AppleNotes new<CR>", { desc = "New Apple note" })
+key.set("n", "<leader>nr", function()
+    -- only in note buffers: :e! elsewhere would silently discard changes to files
+    if not vim.b.apple_notes then
+        return vim.notify("not an Apple Notes buffer", vim.log.levels.WARN)
+    end
+    vim.cmd("edit!")
+end, { desc = "Reload Apple note" })
+
 -- keymaps: files and buffers
 key.set("n", "<leader>f", function()
     pick.builtin.cli({ command = { "rg", "--files", "--hidden", "-g", "!.git" } }, {
@@ -188,11 +202,13 @@ key.set("n", "<leader>bb", pick.builtin.buffers, { desc = "List buffers" })
 key.set("n", "<leader>e", "<cmd>Explore<CR>")
 
 -- close every saved file buffer except the current one, keeping unsaved ones open
+-- (acwrite: buffers saved by a plugin instead of to disk, e.g. Apple Notes)
 key.set("n", "<leader>bd", function()
     local current = vim.api.nvim_get_current_buf()
     local closed = 0
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if buf ~= current and vim.bo[buf].buflisted and vim.bo[buf].buftype == "" and not vim.bo[buf].modified then
+        local bt = vim.bo[buf].buftype
+        if buf ~= current and vim.bo[buf].buflisted and (bt == "" or bt == "acwrite") and not vim.bo[buf].modified then
             if pcall(vim.api.nvim_buf_delete, buf, {}) then
                 closed = closed + 1
             end
