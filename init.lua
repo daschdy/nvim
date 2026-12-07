@@ -1,30 +1,30 @@
-vim.g.mapleader = " "
+vim.g.mapleader        = " "
 
 -- options
-vim.opt.number = true
+vim.opt.number         = true
 vim.opt.relativenumber = true
-vim.opt.tabstop = 4
-vim.opt.shiftwidth = 4
-vim.opt.expandtab = true
+vim.opt.tabstop        = 4
+vim.opt.shiftwidth     = 4
+vim.opt.expandtab      = true
 
-vim.opt.incsearch = true
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
+vim.opt.incsearch      = true
+vim.opt.ignorecase     = true
+vim.opt.smartcase      = true
 
-vim.opt.termguicolors = true
-vim.opt.wrap = false
-vim.opt.cursorline = true
-vim.opt.winborder = "rounded"
+vim.opt.termguicolors  = true
+vim.opt.wrap           = false
+vim.opt.cursorline     = true
+vim.opt.winborder      = "rounded"
 
-vim.opt.autoread = true
-vim.opt.autowrite = false
+vim.opt.autoread       = true
+vim.opt.autowrite      = false
 
-vim.opt.signcolumn = "yes"
-vim.opt.undofile = true
-vim.opt.updatetime = 250
-vim.opt.scrolloff = 8
-vim.opt.splitright = true
-vim.opt.splitbelow = true
+vim.opt.signcolumn     = "yes"
+vim.opt.undofile       = true
+vim.opt.updatetime     = 250
+vim.opt.scrolloff      = 8
+vim.opt.splitright     = true
+vim.opt.splitbelow     = true
 
 vim.opt.completeopt:append({ "menuone", "noselect", "popup" })
 
@@ -34,6 +34,7 @@ vim.pack.add({
     { src = "https://github.com/nvim-mini/mini.icons" },
     { src = "https://github.com/nvim-mini/mini.pick" },
     { src = "https://github.com/nvim-mini/mini.extra" },
+    { src = "https://github.com/nvim-mini/mini.align" },
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
     { src = "https://github.com/mason-org/mason.nvim" },
 })
@@ -152,6 +153,9 @@ pick.setup({
 vim.ui.select = pick.ui_select
 local extra = require("mini.extra")
 extra.setup()
+
+-- align Text
+require("mini.align").setup()
 
 -- keymaps: general
 vim.keymap.set("n", "<leader>r", "<cmd>source %<CR>")
