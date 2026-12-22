@@ -86,7 +86,10 @@ vim.diagnostic.config({ virtual_text = true })
 
 vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "ts_ls" })
 
--- completion: built-in LSP completion, triggered on every keypress
+-- completion: built-in as-you-type completion; "o" asks the LSP via omnifunc
+vim.o.autocomplete = true
+vim.opt.complete:prepend("o")
+
 vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("my.lsp", { clear = true }),
     callback = function(args)
@@ -96,12 +99,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
             client.server_capabilities.hoverProvider = false
         end
         if client:supports_method("textDocument/completion") then
-            local chars = {}
-            for i = 32, 126 do
-                table.insert(chars, string.char(i))
-            end
-            client.server_capabilities.completionProvider.triggerCharacters = chars
-            vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+            -- no autotrigger: 'autocomplete' opens the menu; this handles snippets/edits on accept
+            vim.lsp.completion.enable(true, client.id, args.buf)
         end
     end,
 })
@@ -195,7 +194,9 @@ vim.keymap.set("n", "<leader>ss", function()
 end, { desc = "Document symbols" })
 vim.keymap.set("n", "<leader>sk", extra.pickers.keymaps, { desc = "Keymaps" })
 vim.keymap.set("n", "<leader>bb", pick.builtin.buffers, { desc = "List buffers" })
-vim.keymap.set("n", "<leader>e", "<cmd>Explore<CR>")
+-- built-in "dir" browser (read-only; netrw is no longer loaded by default)
+vim.keymap.set("n", "<leader>e", "<cmd>edit %:p:h<CR>", { desc = "Browse file's directory" })
+vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)", { desc = "Open parent directory" })
 
 -- close every saved file buffer except the current one, keeping unsaved ones open
 -- (acwrite: buffers saved by a plugin instead of to disk, e.g. Apple Notes)
