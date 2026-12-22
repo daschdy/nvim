@@ -7,17 +7,12 @@ vim.opt.tabstop        = 4
 vim.opt.shiftwidth     = 4
 vim.opt.expandtab      = true
 
-vim.opt.incsearch      = true
 vim.opt.ignorecase     = true
 vim.opt.smartcase      = true
 
-vim.opt.termguicolors  = true
 vim.opt.wrap           = false
 vim.opt.cursorline     = true
 vim.opt.winborder      = "rounded"
-
-vim.opt.autoread       = true
-vim.opt.autowrite      = false
 
 vim.opt.signcolumn     = "yes"
 vim.opt.undofile       = true
@@ -160,7 +155,7 @@ require("mini.align").setup()
 -- keymaps: general
 vim.keymap.set("n", "<leader>r", "<cmd>source %<CR>")
 vim.keymap.set("n", "<leader>R", "<cmd>restart<CR>")
-vim.keymap.set("n", "<leader>up", "<cmd>lua vim.pack.update()<CR>")
+vim.keymap.set("n", "<leader>up", "<cmd>packupdate<CR>")
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
 -- keymaps: system clipboard
@@ -225,7 +220,6 @@ vim.keymap.set("n", "<leader>bk", "<C-w>k", { desc = "Move to above window" })
 vim.keymap.set("n", "<leader>bl", "<C-w>l", { desc = "Move to right window" })
 
 -- keymaps: lsp and diagnostics
-vim.keymap.set("n", "K", vim.lsp.buf.hover)
 vim.keymap.set("n", "<leader>gd", vim.lsp.buf.definition)
 vim.keymap.set("n", "<leader>gr", function()
     extra.pickers.lsp({ scope = "references" })
