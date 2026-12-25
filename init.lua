@@ -32,15 +32,20 @@ vim.pack.add({
     { src = "https://github.com/nvim-mini/mini.align" },
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
     { src = "https://github.com/mason-org/mason.nvim" },
+    { src = "https://github.com/bjarneo/pixel.nvim" },
 })
 
 -- local plugin in development: Apple Notes as Markdown (:AppleNotes)
 vim.opt.rtp:prepend(vim.fn.expand("~/Developer/my_plugins/apple-notes.nvim"))
 
 -- appearance
+vim.opt.termguicolors = true
+vim.cmd.colorscheme("pixel")
 for _, g in ipairs({ "Normal", "NormalNC", "NormalFloat", "SignColumn", "EndOfBuffer" }) do
     vim.api.nvim_set_hl(0, g, { bg = "none" })
 end
+-- vim.o.list = true
+-- vim.o.list = true vim.o.listchars = "tab:» ,lead:•,trail:•"
 
 -- notification: built-in ui2 (experimental) replaces the message area/cmdline
 require("vim._core.ui2").enable({
