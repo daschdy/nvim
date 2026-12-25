@@ -47,6 +47,17 @@ end
 -- vim.o.list = true
 -- vim.o.list = true vim.o.listchars = "tab:» ,lead:•,trail:•"
 
+-- background of the message/LSP progress box
+vim.api.nvim_set_hl(0, "MsgBox", { bg = "#2c2e33" })
+vim.api.nvim_set_hl(0, "MsgBoxBorder", { fg = "#6c7086", bg = "#2c2e33" })
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("my.msg-window", { clear = true }),
+    pattern = "msg",
+    callback = function()
+        vim.opt_local.winhighlight:append({ NormalFloat = "MsgBox", FloatBorder = "MsgBoxBorder" })
+    end,
+})
+
 -- notification: built-in ui2 (experimental) replaces the message area/cmdline
 require("vim._core.ui2").enable({
     msg = {
